@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Exam: Homeland Security & Terrorism</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; max-width: 1000px; margin: 0 auto; padding: 20px; background-color: #f4f7f6; color: #333; }
+        .header { background: #002d62; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+        .quiz-box { background: white; padding: 30px; border-radius: 0 0 8px 8px; shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .q-wrap { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .question { font-weight: bold; font-size: 1.1em; margin-bottom: 15px; color: #002d62; }
+        .options-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .opt { border: 1px solid #ccc; padding: 12px; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+        .opt:hover { background: #f0f0f0; }
+        .selected { background: #002d62 !important; color: white; border-color: #002d62; }
+        #controls { text-align: center; margin-top: 30px; }
+        .btn { padding: 15px 40px; font-size: 1.1em; border: none; border-radius: 5px; cursor: pointer; background: #002d62; color: white; }
+        #results { margin-top: 20px; padding: 20px; border-radius: 8px; display: none; font-size: 1.3em; text-align: center; }
+        @media (max-width: 600px) { .options-list { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Homeland Security Master Exam</h1>
+    <p>50 Questions Covering 7A, 7B, and 1C Study Guides</p>
+</div>
+
+<div class="quiz-box">
+    <div id="quiz-container"></div>
+    <div id="controls">
+        <button class="btn" onclick="gradeQuiz()">Submit Master Exam</button>
+    </div>
+    <div id="results"></div>
+</div>
+
+<script>
+const quizData = [
+    // --- 7A: OVERVIEW & COMPONENTS ---
+    { q: "Who was the first Director of the Office of Homeland Security?", a: ["Tom Ridge", "Michael Chertoff", "Janet Napolitano", "Tom Arnold"], c: 0 },
+    { q: "Which DHS component handles citizenship and immigration services?", a: ["ICE", "USCIS", "CBP", "TSA"], c: 1 },
+    { q: "Which component is responsible for border protection?", a: ["U.S. Customs & Border Protection", "U.S. Coast Guard", "U.S. Secret Service", "FLETC"], c: 0 },
+    { q: "Which office focuses specifically on 'Nuclear Detection'?", a: ["Science & Technology", "Office of Health Affairs", "Domestic Nuclear Detection Office", "FLETC"], c: 2 },
+    { q: "The Office of Intelligence & Analysis falls under which DHS category?", a: ["Operational Components", "Support Components", "Pennsylvania State Units", "Private Sector"], c: 1 },
+    { q: "Where is the Governor's Office of Homeland Security in PA aligned?", a: ["Governor's Mansion", "PA State Police", "National Guard HQ", "PEMA"], c: 1 },
+    
+    // --- STREET LEVEL INTEL & SARs ---
+    { q: "Intel cannot be collected on a group based *solely* on what?", a: ["Religion, politics, or culture", "Criminal history", "Citizenship status", "Age and gender"], c: 0 },
+    { q: "Which of these is a SAR indicator involving gaining data about operations?", a: ["Eliciting information", "Theft", "Vandalism", "Misrepresentation"], c: 0 },
+    { q: "A person pretending to be someone they are not to gain access is called:", a: ["Breach", "Misrepresentation", "Probing", "Sabotage"], c: 1 },
+    { q: "Which SAR indicator involves 'Material acquisition and storage'?", a: ["Stealing a car", "Storing precursors or weapons", "Taking photos of a bridge", "Asking about shift changes"], c: 1 },
+    { q: "Which indicator involves checking for security gaps?", a: ["Eliciting information", "Testing or probing of security", "Theft", "Observation"], c: 1 },
+    { q: "With whom are SARs shared?", a: ["FBI only", "DHS and State Police only", "DHS, FBI, local, state, tribal, and territorial police", "Public news outlets"], c: 2 },
+    { q: "What is the motivation behind 'Noble Cause Corruption'?", a: ["Money", "Personal gain", "The desire to protect society", "Political power"], c: 2 },
+    { q: "Where does PA enter SARs for the State?", a: ["PaCIC", "E-Guardian", "CLEAN", "Facebook"], c: 0 },
+    { q: "Where are SARs entered for the FBI?", a: ["NCIC", "PaCIC", "E-Guardian System", "LESC"], c: 2 },
+
+    // --- ANALYSIS & FUSION CENTERS ---
+    { q: "Which organization serves as PA's fusion center?", a: ["FBI", "MAGLOCLEN", "PaCIC", "DHS"], c: 1 },
+    { q: "Link Analysis determines the strength of relationships between:", a: ["Phones and towers", "People, businesses, and objects", "Goods and services", "Time and events"], c: 1 },
+    { q: "Which analysis tracks goods, currency, and services?", a: ["Financial Analysis", "Link Analysis", "Commodity Flow Analysis", "Crime Pattern Analysis"], c: 2 },
+    { q: "Financial Analysis reviews records to determine activity of:", a: ["Phone numbers", "Targeted individuals, businesses, or accounts", "Relationship networks", "Crime hotspots"], c: 1 },
+    { q: "What is included in Communication Analysis?", a: ["Link and Commodity flow", "Telephone Toll and Cellular Communications Analysis", "Interviews and Interrogations", "Public social media posts"], c: 1 },
+    { q: "Crime Pattern Analysis specifically reviews data relating to:", a: ["Future predictions", "Known or suspected crimes", "Traffic accidents", "Financial records"], c: 1 },
+    { q: "PaCIC provides all of the following EXCEPT:", a: ["Investigative support", "Link analysis", "Arrest warrants", "Terrorism tip line"], c: 2 },
+    
+    // --- TSC CODES ---
+    { q: "Terrorist Screening Center (TSC) data is available through:", a: ["LESC", "CLEAN/NCIC", "The Internet", "Local Radio"], c: 1 },
+    { q: "TSC Handling Code 1 instructions:", a: ["Approach, arrest, call TSC", "Approach, detain, call TSC", "Approach, call TSC", "Monitor from distance"], c: 0 },
+    { q: "TSC Handling Code 2 instructions:", a: ["Arrest immediately", "Approach, detain, call TSC", "Call TSC only", "Approach, call TSC"], c: 1 },
+    { q: "TSC Handling Code 3 instructions:", a: ["Approach, arrest", "Approach, detain", "Approach, call TSC", "Contact local FBI only"], c: 2 },
+
+    // --- 7B: IMMIGRATION ---
+    { q: "Which 1986 Act requires employers to verify work eligibility?", a: ["PATRIOT Act", "Immigration Reform and Control Act", "Homeland Security Act", "Workforce Protection Act"], c: 1 },
+    { q: "Which of these is a recognized legal document in the study guide?", a: ["Library card", "Employment authorization card", "Credit card", "High school diploma"], c: 1 },
+    { q: "Only who can determine if a foreign national is illegal?", a: ["State Trooper", "District Attorney", "Designated immigration officer", "Local Magistrate"], c: 2 },
+    { q: "A sentence of how long in a crime of violence bars deportation relief?", a: ["6 months", "1 year or more", "5 years", "Any sentence length"], c: 1 },
+    { q: "Which crimes bar deportation relief?", a: ["Traffic tickets", "Murder, rape, felony theft with 1-yr sentence", "Littering", "Public intoxication"], c: 1 },
+    { q: "A 'Consular Officer' is employed by:", a: ["U.S. Government", "A foreign government", "Local Police", "The United Nations"], c: 1 },
+    { q: "What is a 'Foreign National'?", a: ["Any person who is not a U.S. citizen", "Only someone with a visa", "Someone who speaks a second language", "Only refugees"], c: 0 },
+    { q: "What is the term used in the guide for a foreign national?", a: ["Expat", "Alien", "Guest", "Resident"], c: 1 },
+    { q: "When is consulate notification mandatory?", a: ["Every arrest", "Without delay for mandatory notification countries", "Only for felonies", "Never"], c: 1 },
+    { q: "First step for an LEO to contact DHS:", a: ["911", "Law Enforcement Support Center (LESC)", "Local FBI field office", "ICE hotline"], c: 1 },
+    { q: "Contacts involving bulk cash or narcotics must be reported to:", a: ["PaCIC", "Homeland Security Investigator", "TSC", "Local Sheriff"], c: 1 },
+    { q: "How long can LEOs detain aliens?", a: ["Indefinitely", "Only for a limited time after contacting immigration", "Until the Governor approves release", "48 hours max without contact"], c: 1 },
+
+    // --- 1C: TERRORISM & WMD ---
+    { q: "What defines 'International Terrorism'?", a: ["Crimes within one state", "Transcending national boundaries", "Political protests", "Cyber hacking only"], c: 1 },
+    { q: "Which of these is NOT listed as a WMD?", a: ["Poison gas", "Rockets over 4 ounces", "Handguns", "Biological agents"], c: 2 },
+    { q: "Identify the three types of threats:", a: ["Nuclear, Bio, Chem", "Criminal, Intelligence, Terrorism", "Foreign, Domestic, Local", "Direct, Indirect, Verbal"], c: 1 },
+    { q: "Which is a threat indicator for an attack?", a: ["Working overtime", "Acquiring materials for attack", "Voting in an election", "Joining a legal club"], c: 1 },
+    { q: "What are the three types of assessments?", a: ["Personal, Route, Infrastructure", "State, Local, Federal", "Financial, Link, Communication", "Hot, Warm, Cold"], c: 0 },
+    { q: "Which of these is a 'Critical Infrastructure' resource?", a: ["Retail stores", "Dams", "Movie theaters", "Gyms"], c: 1 },
+    { q: "How many segments are in the Chemical Sector?", a: ["3", "5", "7", "10"], c: 1 },
+    { q: "Which is NOT a chemical sector segment?", a: ["Pharmaceuticals", "Basic chemicals", "Agricultural chemicals", "Textiles"], c: 3 },
+    { q: "In HAZMAT, which zone is the 'incident zone'?", a: ["Hot Zone", "Warm Zone", "Cold Zone", "Safety Zone"], c: 0 },
+    { q: "In HAZMAT, the Warm Zone is for:", a: ["Command post", "Decontamination", "The explosion site", "Media staging"], c: 1 },
+    { q: "What does the 'R' in RAIN stand for?", a: ["Run away", "Recognize the hazard", "Report the incident", "Request backup"], c: 1 },
+    { q: "In RAIN, what does 'Avoid' involve?", a: ["Ignoring the scene", "Time, distance, and shielding", "Talking to witnesses", "Leaving the state"], c: 1 }
+];
+
+function buildQuiz() {
+    const container = document.getElementById('quiz-container');
+    quizData.forEach((data, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'q-wrap';
+        wrap.innerHTML = `<div class="question">${i+1}. ${data.q}</div>`;
+        const opts = document.createElement('div');
+        opts.className = 'options-list';
+        data.a.forEach((opt, j) => {
+            const div = document.createElement('div');
+            div.className = 'opt';
+            div.textContent = opt;
+            div.onclick = function() {
+                Array.from(opts.children).forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                this.dataset.idx = j;
+            };
+            opts.appendChild(div);
+        });
+        wrap.appendChild(opts);
+        container.appendChild(wrap);
+    });
+}
+
+function gradeQuiz() {
+    const questions = document.querySelectorAll('.q-wrap');
+    let score = 0;
+    questions.forEach((q, i) => {
+        const selected = q.querySelector('.selected');
+        if (selected && parseInt(selected.dataset.idx) === quizData[i].c) {
+            score++;
+            q.style.borderLeft = "5px solid green";
+        } else {
+            q.style.borderLeft = "5px solid red";
+            q.style.backgroundColor = "#fff0f0";
+        }
+    });
+    const resultDiv = document.getElementById('results');
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML = `You scored ${score} out of ${quizData.length}`;
+    resultDiv.style.background = score > 40 ? "#d4edda" : "#f8d7da";
+    window.scrollTo(0,0);
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
